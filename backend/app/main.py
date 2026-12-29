@@ -31,6 +31,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://orynth-production-fa9a095b.up.railway.app",
+        "https://orynth-production.up.railway.app",
         "http://localhost:5173",
     ],
     allow_credentials=True,
