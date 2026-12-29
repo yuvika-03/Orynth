@@ -44,10 +44,18 @@ initialize_database()
 
 @app.on_event("startup")
 def restore_saved_documents():
+    restore_enabled = os.getenv(
+        "ORYNTH_RESTORE_DOCUMENTS",
+        "true",
+    ).lower() == "true"
+
+    if not restore_enabled:
+        print("Skipping saved PDF restoration (cloud lightweight mode).")
+        return
+
     documents = list_documents()
-
     print(f"Restoring {len(documents)} saved documents...")
-
+    
     for document in documents:
         document_id = document["id"]
         file_path = document["file_path"]
