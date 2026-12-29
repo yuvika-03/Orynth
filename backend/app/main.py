@@ -177,20 +177,13 @@ async def index_document(
 
         # Store the original PDF permanently.
         storage_dir = os.path.join(
-    	    os.getenv(
-               "ORYNTH_DATA_DIR",
-                os.path.abspath(
-                    os.path.join(
-                        os.path.dirname(__file__),
-                        "..",
-                        "..",
-                        "storage",
-                    )
-        	    ),
-    	    ),
-    	    "documents",
-	    )
-
+            os.getenv(
+                "ORYNTH_DATA_DIR",
+                os.path.join(os.path.dirname(__file__), "..", "storage"),
+            ),
+            "documents",
+        )
+        storage_dir = os.path.abspath(storage_dir)
         os.makedirs(storage_dir, exist_ok=True)
         file_path = os.path.join(
             storage_dir,
