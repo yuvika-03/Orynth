@@ -169,12 +169,20 @@ async def index_document(
 
         # Store the original PDF permanently.
         storage_dir = os.path.join(
-            os.path.dirname(__file__),
-            "..",
-            "storage",
-            "documents",
-        )
-        storage_dir = os.path.abspath(storage_dir)
+    	    os.getenv(
+               "ORYNTH_DATA_DIR",
+                os.path.abspath(
+                    os.path.join(
+                        os.path.dirname(__file__),
+                        "..",
+                        "..",
+                        "storage",
+                    )
+        	    ),
+    	    ),
+    	    "documents",
+	    )
+
         os.makedirs(storage_dir, exist_ok=True)
         file_path = os.path.join(
             storage_dir,
@@ -182,9 +190,9 @@ async def index_document(
         )
         with open(file_path, "wb") as pdf_file:
             pdf_file.write(pdf_bytes)
-            print("PDF STORAGE PATH:", file_path)
-            print("PDF EXISTS:", os.path.exists(file_path))
-            print("PDF SIZE:", os.path.getsize(file_path))
+        print("PDF STORAGE PATH:", file_path)
+        print("PDF EXISTS:", os.path.exists(file_path))
+        print("PDF SIZE:", os.path.getsize(file_path))
         # Register document metadata in SQLite.
         register_document(
             document_id=document_id,

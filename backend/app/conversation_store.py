@@ -1,9 +1,18 @@
+import os
 import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
 
-DB_PATH = Path(__file__).resolve().parent / "conversations.db"
+DATA_DIR = Path(
+    os.getenv(
+        "ORYNTH_DATA_DIR",
+        str(Path(__file__).resolve().parent),
+    )
+)
 
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+DB_PATH = DATA_DIR / "conversations.db"
 def get_connection():
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
