@@ -1,15 +1,33 @@
-# Environment variables
-.env
-
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-
-# Virtual environment
 venv/
 .venv/
 env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded PDFs and generated indexes
+backend/storage/
+backend/uploads/
+backend/indexes/
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
 
 # IDE
 .vscode/
@@ -18,9 +36,3 @@ env/
 # OS
 .DS_Store
 Thumbs.db
-
-# Streamlit
-.streamlit/secrets.toml
-
-# Local data
-data/*.pdf

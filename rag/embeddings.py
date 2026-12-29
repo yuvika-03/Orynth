@@ -1,27 +1,31 @@
+
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
 
 def load_embedding_model(model_name="all-MiniLM-L6-v2"):
     """
-    Loads the SentenceTransformer embedding model.
+    Load the SentenceTransformer embedding model.
     """
     return SentenceTransformer(model_name)
 
 
-def create_embeddings(chunk_records, embedding_model):
+def create_embeddings(
+    chunk_records,
+    embedding_model,
+    batch_size=32
+):
     """
-    Creates normalized embeddings for all valid chunks.
+    Generate normalized embeddings in batches.
 
     Returns:
-        vectors
-        successful_records
+        vectors: float32 NumPy matrix
+        successful_records: matching chunk metadata and text
     """
 
-    all_vectors = []
     successful_records = []
 
-    for index, record in enumerate(chunk_records):
+    for record in chunk_records:
         text = record.get("text", "")
 
         if not isinstance(text, str):
@@ -30,29 +34,48 @@ def create_embeddings(chunk_records, embedding_model):
         text = text.replace("\x00", "")
         text = " ".join(text.split())
 
-        if text.strip() == "":
+        if not text.strip():
             continue
 
-        try:
-            vector = embedding_model.encode(
-                [text],
-                convert_to_numpy=True,
-                normalize_embeddings=True,
-                show_progress_bar=False
-            )
+        updated_record = record.copy()
+        updated_record["text"] = text
 
-            all_vectors.append(vector[0])
-            record["text"] = text
-            successful_records.append(record)
+        successful_records.append(updated_record)
 
-        except Exception as error:
-            print(
-                f"Warning: skipped chunk {index} during embedding: "
-                f"{type(error).__name__}: {error}"
-            )
+    if not successful_records:
+        raise ValueError("No valid text chunks were found.")
 
-    if len(all_vectors) == 0:
-        raise ValueError("No embeddings were created.")
+    texts = [
+        record["text"]
+        for record in successful_records
+    ]
 
-    vectors = np.array(all_vectors).astype("float32")
+    vectors = embedding_model.encode(
+        texts,
+        batch_size=batch_size,
+        convert_to_numpy=True,
+        normalize_embeddings=True,
+        show_progress_bar=True
+    )
+
+    vectors = np.asarray(
+        vectors,
+        dtype=np.float32
+    )
+
+    if vectors.ndim != 2:
+        raise ValueError(
+            f"Expected 2D embeddings, got shape {vectors.shape}"
+        )
+
+    if vectors.shape[0] != len(successful_records):
+        raise ValueError(
+            "Embedding count does not match chunk count."
+        )
+
+    if not np.isfinite(vectors).all():
+        raise ValueError(
+            "Embeddings contain NaN or infinite values."
+        )
+
     return vectors, successful_records
