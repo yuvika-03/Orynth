@@ -293,8 +293,13 @@ def ask_conversation(request: AskConversationRequest):
             detail=f"Multi-document question failed: {exc}",
         )
 
+
 @app.post("/api/ask")
 def ask_document(request: AskRequest):
+    print("ASK REQUEST RECEIVED")
+    print("Document ID:", request.document_id)
+    print("Question length:", len(request.question))
+
     knowledge_base = knowledge_bases.get(request.document_id)
 
     if knowledge_base is None:
@@ -304,15 +309,19 @@ def ask_document(request: AskRequest):
         )
 
     try:
-        logger.info("Question received: %s", request.question[:100])
-        logger.info("Starting RAG question pipeline")
+        print("Starting retrieval and generation...")
 
-        result = ask_question(request.question, knowledge_base)
+        result = ask_question(
+            request.question,
+            knowledge_base,
+        )
 
-        logger.info("RAG pipeline completed successfully")
+        print("Answer generation completed.")
 
         if request.conversation_id:
-            conversation = get_conversation(request.conversation_id)
+            conversation = get_conversation(
+                request.conversation_id
+            )
 
             if conversation is None:
                 raise HTTPException(
@@ -320,21 +329,30 @@ def ask_document(request: AskRequest):
                     detail="Conversation not found.",
                 )
 
-            save_message(request.conversation_id, "user", request.question)
+            save_message(
+                request.conversation_id,
+                "user",
+                request.question,
+            )
+
             save_message(
                 request.conversation_id,
                 "assistant",
                 result.get("answer", ""),
             )
 
+        print("Returning answer successfully.")
         return result
 
     except HTTPException:
         raise
 
-    except Exception:
-        logger.exception("Question answering pipeline failed")
+    except Exception as exc:
+        import traceback
+
+        traceback.print_exc()
+
         raise HTTPException(
             status_code=500,
-            detail="Question answering failed. Check backend logs.",
+            detail=f"Question failed: {str(exc)}",
         )
