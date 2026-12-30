@@ -1,5 +1,6 @@
 
 import os
+import logging
 from typing import Any
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -20,7 +21,7 @@ from backend.app.conversation_store import (
 from backend.app.services.rag_service import (
     index_pdf, ask_question, ask_multiple_documents
 )
-
+logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Mini AI Knowledge Assistant API",
     description="PDF-based RAG question-answering backend",
@@ -303,27 +304,37 @@ def ask_document(request: AskRequest):
         )
 
     try:
+        logger.info("Question received: %s", request.question[:100])
+        logger.info("Starting RAG question pipeline")
+
         result = ask_question(request.question, knowledge_base)
+
+        logger.info("RAG pipeline completed successfully")
+
         if request.conversation_id:
             conversation = get_conversation(request.conversation_id)
+
             if conversation is None:
                 raise HTTPException(
                     status_code=404,
                     detail="Conversation not found.",
                 )
-            save_message(
-                request.conversation_id,
-                "user",
-                request.question,
-            )
+
+            save_message(request.conversation_id, "user", request.question)
             save_message(
                 request.conversation_id,
                 "assistant",
                 result.get("answer", ""),
             )
+
         return result
 
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Question failed: {exc}")
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Question answering pipeline failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Question answering failed. Check backend logs.",
+        )
