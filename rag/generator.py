@@ -31,6 +31,7 @@ Text:
 {record['text']}
 """)
     return "\n".join(context_parts)
+    print("RETRIEVAL FINISHED. CHUNKS:", len(retrieved_records), flush=True)
 
 
 def generate_answer(question, retrieved_records, gemini_client):
@@ -67,12 +68,12 @@ Provide:
                 attempt + 1,
                 len(context_text),
             )
-
+            print("GEMINI CALL STARTING", flush=True)
             response = gemini_client.models.generate_content(
                 model="gemini-3.6-flash",
                 contents=prompt,
             )
-
+            print("GEMINI CALL FINISHED", flush=True)
             logger.info("Gemini response received")
 
             try:
