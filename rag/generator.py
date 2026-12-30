@@ -1,6 +1,9 @@
 from google import genai
 import time
+import logging
+import time
 
+logger = logging.getLogger(__name__)
 
 def configure_gemini(api_key):
     """
@@ -31,87 +34,69 @@ Text:
 
 
 def generate_answer(question, retrieved_records, gemini_client):
-    """
-    Generates an answer using only retrieved
-    document context.
-    """
+    """Generate a source-grounded answer using retrieved context."""
 
     context_text = build_context(retrieved_records)
 
     prompt = f"""
 You are a source-grounded research assistant.
 
-Answer the question using ONLY the retrieved context
-from the research paper.
+Answer using ONLY the retrieved document context.
+Do not invent technical details or use outside knowledge.
+If the context is insufficient, state that clearly.
+Mention relevant page and chunk numbers.
 
-Strict rules:
-
-1. Do not use outside knowledge.
-2. Do not invent technical details.
-3. Do not add equations unless they appearin the retrieved context.
-4. Do not claim that a method improves accuracy unless the retrieved context explicitly supports that claim.
-5. Do not claim that a parameter was experimentally optimized unless the retrieved context explicitly states this. 
-6. If the answer is not clearly present in the retrieved context, say:
-
-"The retrieved sections do not provide enough
-information to answer this question confidently."
-
-7. Clearly separate direct evidence from interpretation.
-8. Mention relevant page and chunk numbers.
-9. Keep the answer technically accurate and concise.
-
-User question:
+Question:
 {question}
 
 Retrieved context:
 {context_text}
 
-Use this format:
-
+Provide:
 ## Direct answer
-Give the answer using only the retrieved context.
-
 ## Evidence from the paper
-Explain which statements from the retrieved sections support the answer.
-
 ## Important technical points
-List only details directly supported by the context.
-
 ## Limitations
-Mention information that is missing or uncertain.
-
 ## Sources
-Mention page numbers and chunk numbers.
 """
 
-    max_retries = 3
-    for attempt in range(max_retries):
+    for attempt in range(3):
         try:
-            response = gemini_client.models.generate_content(
-                model="gemini-3.6-flash",
-                contents=prompt
+            logger.info(
+                "Calling Gemini. Attempt %s. Context length: %s",
+                attempt + 1,
+                len(context_text),
             )
 
-            answer = response.text
-            if answer is None:
-                answer = ""
+            response = gemini_client.models.generate_content(
+                model="gemini-3.6-flash",
+                contents=prompt,
+            )
+
+            logger.info("Gemini response received")
+
+            try:
+                answer = response.text
+            except Exception:
+                logger.exception("Unable to extract Gemini response text")
+                raise
+
+            if not answer:
+                logger.error("Gemini returned an empty response")
+                raise ValueError("Gemini returned an empty response.")
+
             return answer.strip()
 
         except Exception as error:
+            logger.exception("Gemini generation failed")
+
             error_text = str(error)
 
-            # Retry temporary Gemini server errors
-            if "503" not in error_text:
-                raise
-            if attempt == max_retries - 1:
+            if "503" not in error_text or attempt == 2:
                 raise
 
             wait_time = 2 ** attempt
-
-            print(
-                f"Gemini temporarily unavailable. "
-                f"Retrying in {wait_time} seconds..."
-            )
-
+            logger.warning("Retrying Gemini in %s seconds", wait_time)
             time.sleep(wait_time)
+
     return ""
