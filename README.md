@@ -1,22 +1,25 @@
-# Orynth — AI Research & Knowledge Intelligence
+<div align="center">
 
-\<p align="center">
-&#x20; \<img src="docs/images/orynth-interface.png" alt="Orynth AI Research Workspace" width="100%"/>
-\</p>
+# Orynth
 
-\<p align="center">
-&#x20; \<strong>Discover beyond what you know.\</strong>
-&#x20; \<br/>
-&#x20; An AI-powered research workspace for exploring, understanding, and extracting insights from scientific papers and technical documents.
-\</p>
+### AI Research & Knowledge Intelligence
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.11+-blue?logo=python](https://img.shields.io/badge/Python-3.11+-blue?logo=python)" />
-&#x20; \<img src="[https://img.shields.io/badge/React-Vite-61DAFB?logo=react](https://img.shields.io/badge/React-Vite-61DAFB?logo=react)" />
-&#x20; \<img src="[https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)" />
-&#x20; \<img src="[https://img.shields.io/badge/AI-Gemini-8E75B2](https://img.shields.io/badge/AI-Gemini-8E75B2)" />
-&#x20; \<img src="[https://img.shields.io/badge/RAG-Hybrid%20Retrieval-purple](https://img.shields.io/badge/RAG-Hybrid%20Retrieval-purple)" />
-\</p>
+Discover beyond what you know.
+
+An AI-powered research workspace for understanding research papers,
+exploring technical concepts, and discovering insights across documents.
+
+<img src="docs/images/orynth-interface.png" alt="Orynth AI Research Workspace" width="100%"/>
+
+</div>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11+-blue?logo=python" />
+  <img src="https://img.shields.io/badge/React-Vite-61DAFB?logo=react" />
+  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi" />
+  <img src="https://img.shields.io/badge/AI-Gemini-8E75B2" />
+  <img src="https://img.shields.io/badge/RAG-Hybrid%20Retrieval-purple" />
+</p>
 
 ---
 
