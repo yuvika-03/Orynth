@@ -294,10 +294,14 @@ The backend requires persistent storage for uploaded PDFs and application data. 
 
 ## Motivation
 
-Orynth was developed to explore the practical integration of information retrieval, vector databases, large language models, and full-stack application development into a unified research assistant.
+Orynth was developed to explore the practical integration of **Information Retrieval, Vector Databases, Large Language Models (LLMs), and Full-Stack Application Development** into a unified AI research assistant.
 
 The project demonstrates how modern AI systems can transform document-centric workflows into interactive knowledge exploration.
 
 ---
 
-\<p align="center">   \<strong>Orynth — Turn knowledge into discovery.\</strong> \</p>
+<div align="center">
+
+**Orynth — Turn knowledge into discovery.**
+
+</div>
